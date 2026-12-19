@@ -1,3 +1,6 @@
+// Debug helpers stay compiled in but unused when GAMEPAD_DEBUG is 0.
+#pragma clang diagnostic ignored "-Wunused-function"
+#pragma clang diagnostic ignored "-Wunused-variable"
 #include "moonlight.hpp"
 #include "ppapi/c/ppb_gamepad.h"
 #include <Limelight.h>
