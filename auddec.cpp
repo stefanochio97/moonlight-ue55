@@ -5,6 +5,12 @@
 
 #define CIRCULAR_BUFFER_SIZE 32
 
+// Most 5 ms frames we let queue up before dropping new ones (60 ms). The ring holds 32 (160 ms),
+// so after Wi-Fi bursts audio could otherwise stay up to 160 ms behind the picture.
+#define MAX_QUEUED_FRAMES 12
+
+static short s_DropBuffer[FRAME_SIZE * MAX_CHANNEL_COUNT];
+
 // This code uses volatiles for synchronization between the producer and consumer side. This is
 // only safe because this code executes under very specific conditions, namely that the framework
 // ensures AudioPlayerSampleCallback and AudDecDecodeAndPlaySample are each only active on one thread
@@ -74,6 +80,14 @@ void MoonlightInstance::AudDecDecodeAndPlaySample(char* sampleData, int sampleLe
         return;
     }
     
+    int queued = (s_WriteIndex - s_ReadIndex + CIRCULAR_BUFFER_SIZE) % CIRCULAR_BUFFER_SIZE;
+    if (queued >= MAX_QUEUED_FRAMES) {
+        // Too far behind: still decode (keeps the Opus decoder state in sync) but don't queue it.
+        opus_multistream_decode(g_Instance->m_OpusDecoder, (unsigned char *)sampleData, sampleLength,
+                                s_DropBuffer, FRAME_SIZE, 0);
+        return;
+    }
+
     decodeLen = opus_multistream_decode(g_Instance->m_OpusDecoder, (unsigned char *)sampleData, sampleLength,
                                         s_CircularBuffer[s_WriteIndex], FRAME_SIZE, 0);
     if (decodeLen > 0) {

@@ -258,6 +258,22 @@ static void WriteSpsNalu(PLENTRY nalu, unsigned char* outBuffer, unsigned int* o
     // Fixup the SPS to what OS X needs to use hardware acceleration
     stream->sps->num_ref_frames = 1;
     stream->sps->vui.max_dec_frame_buffering = 1;
+
+    // Low-latency fixup (same idea as moonlight-android): max_dec_frame_buffering above is only
+    // written when the VUI carries bitstream restrictions. Without them the TV decoder may hold
+    // several frames for reordering before output. Declare no reordering and a one-frame buffer.
+    if (stream->sps->vui_parameters_present_flag) {
+        if (!stream->sps->vui.bitstream_restriction_flag) {
+            stream->sps->vui.bitstream_restriction_flag = 1;
+            stream->sps->vui.motion_vectors_over_pic_boundaries_flag = 1;
+            stream->sps->vui.max_bytes_per_pic_denom = 2;
+            stream->sps->vui.max_bits_per_mb_denom = 1;
+            stream->sps->vui.log2_max_mv_length_horizontal = 16;
+            stream->sps->vui.log2_max_mv_length_vertical = 16;
+        }
+        stream->sps->vui.num_reorder_frames = 0;
+        stream->sps->vui.max_dec_frame_buffering = 1;
+    }
     
     // Copy the NALU prefix over from the original SPS
     memcpy(&outBuffer[*offset], nalu->data, start_len);
