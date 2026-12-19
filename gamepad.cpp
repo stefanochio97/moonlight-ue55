@@ -1025,6 +1025,7 @@ void MoonlightInstance::PollGamepads() {
                 leftStickY,
                 rightStickX,
                 rightStickY);
+            (void)liResult; // only read by the GAMEPAD_DEBUG logging below
 
             if (p < 4) {
                 s_lastSentState[p].buttonFlags = buttonFlags;
