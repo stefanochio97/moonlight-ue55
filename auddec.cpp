@@ -83,8 +83,9 @@ void MoonlightInstance::AudDecDecodeAndPlaySample(char* sampleData, int sampleLe
     int queued = (s_WriteIndex - s_ReadIndex + CIRCULAR_BUFFER_SIZE) % CIRCULAR_BUFFER_SIZE;
     if (queued >= MAX_QUEUED_FRAMES) {
         // Too far behind: still decode (keeps the Opus decoder state in sync) but don't queue it.
-        opus_multistream_decode(g_Instance->m_OpusDecoder, (unsigned char *)sampleData, sampleLength,
-                                s_DropBuffer, FRAME_SIZE, 0);
+        int dropped = opus_multistream_decode(g_Instance->m_OpusDecoder, (unsigned char *)sampleData,
+                                              sampleLength, s_DropBuffer, FRAME_SIZE, 0);
+        (void)dropped;
         return;
     }
 
