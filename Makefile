@@ -22,7 +22,7 @@ CHROME_ARGS += --allow-nacl-socket-api=localhost
 LIBS = ppapi_gles2 ppapi ppapi_cpp pthread curl z ssl crypto nacl_io
 
 CFLAGS += -Wall $(COMMON_C_C_FLAGS) $(OPUS_C_FLAGS)
-CXXFLAGS += -Wall
+CXXFLAGS += -Wall -Wno-unused-function -Wno-unused-variable
 
 SOURCES = \
     $(OPUS_SOURCE)           \
