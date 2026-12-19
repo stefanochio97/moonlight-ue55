@@ -10,7 +10,7 @@ COPY --chown=moonlight . ./src
 RUN cd src && make
 
 RUN mkdir -p app/static app/pnacl/Release && \
-    pepper_63/toolchain/linux_pnacl/bin/pnacl-translate -arch arm \
+    pepper_63/toolchain/linux_pnacl/bin/pnacl-translate -arch arm -O3 \
       src/pnacl/Release/moonlight-chrome.pexe \
       -o app/pnacl/Release/moonlight-chrome-arm.nexe && \
     cp src/index.html src/config.xml app/ && \

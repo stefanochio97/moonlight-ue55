@@ -5,9 +5,9 @@
 
 #define CIRCULAR_BUFFER_SIZE 32
 
-// Most 5 ms frames we let queue up before dropping new ones (60 ms). The ring holds 32 (160 ms),
+// Most 5 ms frames we let queue up before dropping new ones (40 ms). The ring holds 32 (160 ms),
 // so after Wi-Fi bursts audio could otherwise stay up to 160 ms behind the picture.
-#define MAX_QUEUED_FRAMES 12
+#define MAX_QUEUED_FRAMES 8
 
 static short s_DropBuffer[FRAME_SIZE * MAX_CHANNEL_COUNT];
 
