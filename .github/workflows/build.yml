@@ -1,0 +1,41 @@
+name: Build Moonlight UE55
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build SDK image (Tizen Studio + Samsung NaCl SDK)
+        run: docker build -t moonlight-tizen-nacl-sdk:5.6 -f Dockerfile.sdk .
+
+      - name: Build app
+        run: docker build -t moonlight-ue55 .
+
+      - name: Extract app folder
+        run: |
+          id=$(docker create moonlight-ue55)
+          docker cp "$id":/home/moonlight/app ./app
+          docker rm "$id"
+          (cd app && zip -qr ../MoonlightUE55-app.zip .)
+          sha256sum app/pnacl/Release/moonlight-chrome-arm.nexe MoonlightUE55-app.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonlightUE55-app
+          path: MoonlightUE55-app.zip
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" MoonlightUE55-app.zip --title "$tag" --notes "Build ${GITHUB_SHA}" --repo "$GITHUB_REPOSITORY"
